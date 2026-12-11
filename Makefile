@@ -6,18 +6,26 @@ SRC := $(TAR)_$(OS)_$(ARCH).s
 OBJ := $(TAR).o
 BIN := /usr/local/bin
 
+ifeq ($(OS),macos)
+	SDK     := $(shell xcrun -sdk macosx --show-sdk-path)
+	LDFLAGS := -lSystem -syslibroot $(SDK) -e _start -arch $(ARCH)
+else
+	LDFLAGS := -s
+endif
+
 .PHONY: all install uninstall clean
 
 all: $(TAR)
 
 $(TAR): $(OBJ)
-	ld -s -o $@ $<
+	ld $(LDFLAGS) -o $@ $<
 
 $(OBJ): $(SRC)
 	as -o $@ $<
 
 install: $(TAR)
-	install -Dm755 $(TAR) $(BIN)/$(TAR)
+	install -d $(BIN)
+	install -m 755 $(TAR) $(BIN)/$(TAR)
 
 uninstall:
 	rm -f $(BIN)/$(TAR)
