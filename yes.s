@@ -1,61 +1,88 @@
 .global _start
 
 .section .data
-y: .ascii "y"
 yes: .ascii "yes"
+y: .ascii "y"
 YES: .ascii "YES"
 n: .ascii "\n"
 
 .section .text
 _start:
 
-load_flag:
-	ldr x0, [sp]
+set_default:
+	ldr x19, =yes
+	mov x20, #3
+	mov x21, #-1
 
-	cmp x0, #1
-	b.le set_yes
+load_flag:
+	ldr x9, [sp]
+
+	sub x10, x9, #1
+	add x11, sp, #16
+
+loop_flag:
+	cbz x10, set_writev
+
+	ldr x12, [x11], #8
+	sub x10, x10, #1
 
 parse_flag:
-	ldr x19, [sp, #16]
-
-	ldrb w9, [x19]
+	ldrb w9, [x12]
 	cmp w9, #'-'
 	b.ne set_custom
 
-	ldrb w9, [x19, #2]
+	ldrb w9, [x12, #2]
 	cbnz w9, set_custom
 
-	ldrb w9, [x19, #1]
+	ldrb w9, [x12, #1]
 	cmp w9, #'y'
 	b.eq set_y
 	cmp w9, #'Y'
 	b.eq set_YES
+	cmp w9, #'n'
+	b.eq set_counter
 
 	b set_custom
 
 set_y:
 	ldr x19, =y
 	mov x20, #1
-	b set_writev
-
-set_yes:
-	ldr x19, =yes
-	mov x20, #3
-	b set_writev
+	b loop_flag
 
 set_YES:
 	ldr x19, =YES
 	mov x20, #3
-	b set_writev
+	b loop_flag
 
 set_custom:
+	mov x19, x12
 	mov x20, #0
 
 loop_custom:
 	ldrb w9, [x19, x20]
-	cbz w9, set_writev
+	cbz w9, loop_flag
+
 	add x20, x20, #1
 	b loop_custom
+
+set_counter:
+	cbz x10, set_writev
+
+	ldr x12, [x11], #8
+	sub x10, x10, #1
+
+	mov x13, #10
+	mov x21, #0
+
+loop_counter:
+	ldrb w9, [x12], #1
+	cbz w9, loop_flag
+
+	mul x21, x21, x13
+	sub w9, w9, #'0'
+	add x21, x21, x9
+
+	b loop_counter
 
 set_writev:
 	sub sp, sp, #32
@@ -67,10 +94,20 @@ set_writev:
 	stp x19, x20, [sp, #16]
 
 loop_put:
+	cbz x21, exit_yes
+
 	mov x0, #1
 	mov x1, sp
 	mov x2, #2
 	mov x8, #66
 	svc #0
-	b loop_put
+
+	tbnz x21, #63, loop_put
+	subs x21, x21, #1
+	b.ne loop_put
+
+exit_yes:
+	mov x0, #0
+	mov x8, #93
+	svc #0
 
