@@ -10,7 +10,7 @@ n: .ascii "\n"
 _start:
 
 set_default:
-	ldr x19, =yes
+	adr x19, yes
 	mov x20, #3
 	mov x21, #-1
 
@@ -47,12 +47,12 @@ parse_flag:
 	b set_custom
 
 set_y:
-	ldr x19, =y
+	adr x19, y
 	mov x20, #1
 	b loop_flag
 
 set_YES:
-	ldr x19, =YES
+	adr x19, YES
 	mov x20, #3
 	b loop_flag
 
@@ -93,21 +93,20 @@ loop_counter:
 	b loop_counter
 
 set_writev:
+	cbz x21, exit_yes
+
 	sub sp, sp, #32
-
 	stp x19, x20, [sp]
-
-	ldr x19, =n
+	adr x19, n
 	mov x20, #1
 	stp x19, x20, [sp, #16]
 
-loop_put:
-	cbz x21, exit_yes
-
-	mov x0, #1
 	mov x1, sp
 	mov x2, #2
 	mov x8, #66
+
+loop_put:
+	mov x0, #1
 	svc #0
 
 	tbnz x21, #63, loop_put
