@@ -10,7 +10,7 @@ help:
 	.ascii "yes - Repeatedly output a line with all specified string(s), or 'yes'\n"
 
 version:
-	.ascii "0.0.0"
+	.ascii "1.0.0 (macos/arm64)"
 	version_len = . - version
 
 	.ascii "\n"
