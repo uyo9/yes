@@ -6,6 +6,24 @@ y:   .ascii "y"
 YES: .ascii "YES"
 n:   .ascii "\n"
 
+help:
+	.ascii "yes - Repeatedly output a line with all specified string(s), or 'yes'\n"
+
+version:
+	.ascii "0.0.0"
+	version_len = . - version
+
+	.ascii "\n"
+	.ascii "Usage: yes [OPTION]... [STRING]...\n\n"
+	.ascii "Options:\n"
+	.ascii "  -y          output 'y' instead of 'yes'\n"
+	.ascii "  -Y          output 'YES' instead of 'yes'\n"
+	.ascii "  --          treat following argument as a literal string\n"
+	.ascii "  -n <count>  output <count> times and exit\n"
+	.ascii "  -h          display this help and exit\n"
+	.ascii "  -v          display version and exit"
+	help_len = . - help
+
 .section .text
 _start:
 
@@ -36,6 +54,8 @@ parse_flag:
 	cmp  w9, #'Y';  b.eq set_YES
 	cmp  w9, #'-';  b.eq set_literal
 	cmp  w9, #'n';  b.eq set_counter
+	cmp  w9, #'h';  b.eq set_help
+	cmp  w9, #'v';  b.eq set_version
 
 	b    set_custom
 
@@ -79,6 +99,18 @@ loop_counter:
 	sub  w9, w9, #'0'
 	add  x21, x21, x9
 	b    loop_counter
+
+set_help:
+	adr  x19, help
+	mov  x20, #help_len
+	mov  x21, #1
+	b    set_writev
+
+set_version:
+	adr  x19, version
+	mov  x20, #version_len
+	mov  x21, #1
+	b    set_writev
 
 set_writev:
 	cbz  x21, exit_yes
