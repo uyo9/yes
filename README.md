@@ -12,20 +12,24 @@ cd yes
 
 Build the program:
 ```sh
-as -o yes.o yes.s
-ld -o yes yes.o
+make
+```
+
+Clean up build files:
+```sh
+make clean
 ```
 
 ## Installation
 
 Override the default `yes`:
 ```sh
-sudo install -Dm755 yes /usr/local/bin/yes
+sudo make install
 ```
 
-To restore the default `yes`:
+Restore the default `yes`:
 ```sh
-sudo rm /usr/local/bin/yes
+sudo make uninstall
 ```
 
 ## Usage
