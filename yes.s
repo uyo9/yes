@@ -17,21 +17,21 @@ load_flag:
 
 parse_flag:
 	ldr x19, [sp, #16]
-	
+
 	ldrb w9, [x19]
 	cmp w9, #'-'
-	b.ne set_yes
+	b.ne set_custom
 
 	ldrb w9, [x19, #2]
-	cbnz w9, set_yes
+	cbnz w9, set_custom
 
 	ldrb w9, [x19, #1]
 	cmp w9, #'y'
 	b.eq set_y
 	cmp w9, #'Y'
 	b.eq set_YES
-	
-	b set_yes
+
+	b set_custom
 
 set_y:
 	ldr x19, =y
@@ -47,6 +47,15 @@ set_YES:
 	ldr x19, =YES
 	mov x20, #3
 	b set_writev
+
+set_custom:
+	mov x20, #0
+
+loop_custom:
+	ldrb w9, [x19, x20]
+	cbz w9, set_writev
+	add x20, x20, #1
+	b loop_custom
 
 set_writev:
 	sub sp, sp, #32
