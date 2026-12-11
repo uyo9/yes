@@ -39,6 +39,8 @@ parse_flag:
 	b.eq set_y
 	cmp w9, #'Y'
 	b.eq set_YES
+	cmp w9, #'-'
+	b.eq set_literal
 	cmp w9, #'n'
 	b.eq set_counter
 
@@ -53,6 +55,12 @@ set_YES:
 	ldr x19, =YES
 	mov x20, #3
 	b loop_flag
+
+set_literal:
+	cbz x10, set_writev
+
+	ldr x12, [x11], #8
+	sub x10, x10, #1
 
 set_custom:
 	mov x19, x12
